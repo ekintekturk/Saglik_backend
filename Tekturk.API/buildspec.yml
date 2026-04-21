@@ -1,0 +1,11 @@
+﻿version: 0.2
+
+phases:
+  build:
+    commands:
+      - echo "C# projesi derleniyor ve yayına hazirlaniyor..."
+      - dotnet publish -c Release -o ./publish_output
+artifacts:
+  files:
+    - '**/*'
+  base-directory: publish_output
