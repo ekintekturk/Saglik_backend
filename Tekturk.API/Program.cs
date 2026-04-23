@@ -10,6 +10,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// --- YENİ EKLENEN: CORS POLİTİKASI (VIP LİSTESİ) ---
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowMyFrontend", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:5173",         // Senin geliştirme ortamın
+                "https://tekturksaglik.com",     // Canlı Frontend siten
+                "https://www.tekturksaglik.com"  // Canlı Frontend siten (www)
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 // --- 2. BİZİM YAZDIĞIMIZ EXTENSION'LAR (MODÜLLER) ---
 builder.Services.AddSwaggerConfig();                 // Swagger ve Kilit simgesi ayarları
 builder.Services.AddJwtConfig(builder.Configuration); // JWT ve Kimlik Doğrulama ayarları
@@ -19,22 +34,24 @@ builder.Services.AddProjectServices();                 // Bütün Interface - Ma
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-var app = builder.Build();
-app.UseCors(opt => opt.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin());
+var builderApp = builder.Build();
 
 // --- HTTP REQUEST PIPELINE ---
-if (app.Environment.IsDevelopment())
+if (builderApp.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    builderApp.UseSwagger();
+    builderApp.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+builderApp.UseHttpsRedirection();
+
+// CORS POLİTİKASINI DEVREYE ALIYORUZ (Mutlaka UseAuthentication'dan önce olmalı)
+builderApp.UseCors("AllowMyFrontend");
 
 // Kapıdaki Güvenlik Görevlileri
-app.UseAuthentication();
-app.UseAuthorization();
+builderApp.UseAuthentication();
+builderApp.UseAuthorization();
 
-app.MapControllers();
+builderApp.MapControllers();
 
-app.Run();
+builderApp.Run();
