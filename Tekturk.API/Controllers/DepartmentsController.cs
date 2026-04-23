@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tekturk.Business.Abstract;
 using Tekturk.Infrastructure.Contexts;
+using Tekturk.Domain.Entities;
 namespace Tekturk.API.Controllers
+
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -28,7 +30,8 @@ namespace Tekturk.API.Controllers
             return BadRequest(result);
         }
         [HttpPost("add")]
-        public async Task<IActionResult> Add(Tekturk.Domain.Entities.Department department)
+        [Authorize(Roles ="Admin")]
+        public async Task<IActionResult> Add([FromBody]Department department)
         {
             // ID'yi otomatik oluşturması için (eğer veritabanı kendi atamıyorsa)
             department.Id = Guid.NewGuid();
