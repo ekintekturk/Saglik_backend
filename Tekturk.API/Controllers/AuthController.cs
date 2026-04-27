@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Tekturk.Business.Abstract;
 using Tekturk.Domain.Dtos;
 
@@ -45,6 +47,28 @@ namespace Tekturk.API.Controllers
             }
 
             return BadRequest(registerResult);
+        }
+        [HttpPost("updateprofile")]
+        [Authorize] // Sadece token ile giriş yapmış olanlar bu uca erişebilir!
+        public async Task<IActionResult> UpdateProfile(UpdateProfileDto updateProfileDto)
+        {
+            // O an giriş yapmış olan kişinin Token'ı içinden e-postasını cımbızla
+            var currentUserEmail = User.FindFirst(ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrEmpty(currentUserEmail))
+            {
+                return Unauthorized(new { Success = false, Message = "Oturum süreniz dolmuş veya geçersiz." });
+            }
+
+            // İşlemi Manager'a pasla
+            var updateResult = await _authService.UpdateProfile(currentUserEmail, updateProfileDto);
+
+            if (!updateResult.Success)
+            {
+                return BadRequest(updateResult); // Eski şifre yanlışsa buraya düşer
+            }
+
+            return Ok(updateResult); // Başarılıysa React'a yeşil ışık yak!
         }
 
 

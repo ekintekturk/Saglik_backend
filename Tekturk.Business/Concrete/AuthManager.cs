@@ -77,5 +77,50 @@ namespace Tekturk.Business.Concrete
             }
             return new SuccessResult();
         }
+
+        public async Task<IResult> UpdateProfile(string currentUserEmail, UpdateProfileDto updateProfileDto)
+        {
+            // 1. İşlemi yapan kullanıcıyı veritabanından bul
+            var user = await _userDal.GetAsync(u => u.Email == currentUserEmail);
+            if (user == null)
+            {
+                return new ErrorResult("Kullanıcı bulunamadı.");
+            }
+
+            // 2. Güvenlik Duvarı: Mevcut şifreyi doğru girmiş mi?
+            if (string.IsNullOrEmpty(updateProfileDto.CurrentPassword) ||
+                !HashingHelper.VerifyPasswordHash(updateProfileDto.CurrentPassword, user.PasswordHash, user.PasswordSalt))
+            {
+                return new ErrorResult("Güvenlik onayı reddedildi: Mevcut şifrenizi yanlış girdiniz!");
+            }
+
+            // 3. Eğer yeni şifre yazılmışsa, yeni şifreyi Hash'le (Ez) ve kaydet
+            if (!string.IsNullOrEmpty(updateProfileDto.NewPassword))
+            {
+                byte[] passwordHash, passwordSalt;
+                HashingHelper.CreatePasswordHash(updateProfileDto.NewPassword, out passwordHash, out passwordSalt);
+
+                user.PasswordHash = passwordHash;
+                user.PasswordSalt = passwordSalt;
+            }
+
+            // 4. Eğer e-posta değiştirilmek isteniyorsa ve eski e-postadan farklıysa
+            if (!string.IsNullOrEmpty(updateProfileDto.Email) && updateProfileDto.Email != currentUserEmail)
+            {
+                // Yeni e-posta başkası tarafından kullanılıyor mu diye bak
+                var emailCheck = await UserExists(updateProfileDto.Email);
+                if (!emailCheck.Success)
+                {
+                    return new ErrorResult("Bu yeni e-posta adresi sistemde zaten kayıtlı!");
+                }
+                user.Email = updateProfileDto.Email;
+            }
+
+            // 5. Güncel verileri veritabanına kaydet
+            // (Not: Repository yapına göre burası UpdateAsync de olabilir, sendeki yapıya göre Update yaz)
+            await _userDal.UpdateAsync(user);
+
+            return new SuccessResult("Profil bilgileriniz başarıyla güncellendi.");
+        }
     }
 }

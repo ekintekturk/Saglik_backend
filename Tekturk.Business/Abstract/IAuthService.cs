@@ -14,5 +14,7 @@ namespace Tekturk.Business.Abstract
         Task<IDataResult<User>> Register(UserForRegisterDto userForRegisterDto, Tekturk.Domain.Enums.UserRole role = Tekturk.Domain.Enums.UserRole.Patient);
         Task<IDataResult<string>> Login(UserForLoginDto userForLoginDto); // User yerine string (Token) dönecek
         Task<IResult> UserExists(string email); // mail daha önceden alınmış mı kontrolü için 
+        Task<IResult> UpdateProfile(string currentUserEmail, UpdateProfileDto updateProfileDto);
+       
     }
 }
