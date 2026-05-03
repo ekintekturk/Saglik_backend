@@ -17,13 +17,14 @@ namespace Tekturk.API.Controllers
         {
             _authService = authService;
         }
+
         [HttpPost("login")]
         public async Task<IActionResult> Login(UserForLoginDto userForLoginDto)
         {
             // manager a gidip giriş yapmayı deniyoruz
             var userToLogin = await _authService.Login(userForLoginDto);
 
-            if(!userToLogin.Success)
+            if (!userToLogin.Success)
             {
                 return BadRequest(userToLogin); // fronta bulunamadı mesajı
             }
@@ -31,23 +32,23 @@ namespace Tekturk.API.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult>Register(UserForRegisterDto userForRegisterDto)
+        public async Task<IActionResult> Register(UserForRegisterDto userForRegisterDto)
         {
             var userExists = await _authService.UserExists(userForRegisterDto.Email);
-            if(!userExists.Success)
+            if (!userExists.Success)
             {
                 return BadRequest(userExists);
             }
             var registerResult = await _authService.Register(userForRegisterDto);
-            
-            if(registerResult.Success)
+
+            if (registerResult.Success)
             {
                 return Ok(registerResult); //Kullanıcı başarıyla kaydedildi döner
-
             }
 
             return BadRequest(registerResult);
         }
+
         [HttpPost("updateprofile")]
         [Authorize] // Sadece token ile giriş yapmış olanlar bu uca erişebilir!
         public async Task<IActionResult> UpdateProfile(UpdateProfileDto updateProfileDto)
@@ -60,7 +61,21 @@ namespace Tekturk.API.Controllers
                 return Unauthorized(new { Success = false, Message = "Oturum süreniz dolmuş veya geçersiz." });
             }
 
-            // İşlemi Manager'a pasla
+            // --- 🛡️ BACKEND (C#) PORTFOLYO ZIRHI BAŞLANGICI 🛡️ ---
+            var demoAccounts = new[] { "admin@tekturk.com", "doktor@tekturk.com", "hasta@tekturk.com" };
+
+            if (demoAccounts.Contains(currentUserEmail))
+            {
+                // Eğer gelen kişi demo hesaplardan biriyse, Manager'a hiç gitmeden işlemi iptal et!
+                return BadRequest(new
+                {
+                    Success = false,
+                    Message = "Portfolyo Güvenliği: Demo hesapların bilgileri ve şifreleri değiştirilemez!"
+                });
+            }
+            // --- ZIRH BİTİŞİ ---
+
+            // İşlemi Manager'a pasla (Normal kullanıcılar buraya inebilir)
             var updateResult = await _authService.UpdateProfile(currentUserEmail, updateProfileDto);
 
             if (!updateResult.Success)
@@ -70,7 +85,5 @@ namespace Tekturk.API.Controllers
 
             return Ok(updateResult); // Başarılıysa React'a yeşil ışık yak!
         }
-
-
     }
 }
