@@ -8,7 +8,7 @@ phases:
     commands:
       - echo "Kod derleniyor ve hazirlaniyor..."
       - dotnet publish -c Release -o ./publish_output
-      - echo "web: dotnet Tekturk.API.dll --urls http://0.0.0.0:5000" > ./publish_output/Procfile
+      - 'echo "web: dotnet Tekturk.API.dll --urls http://0.0.0.0:5000" > ./publish_output/Procfile'
 artifacts:
   files:
     - "**/*"
