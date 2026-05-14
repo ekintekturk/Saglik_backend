@@ -1,11 +1,15 @@
 ﻿version: 0.2
 
 phases:
+  install:
+    runtime-versions:
+      dotnet: 8.0
   build:
     commands:
-      - echo "C# projesi derleniyor ve yayına hazirlaniyor..."
+      - echo "Kod derleniyor ve hazirlaniyor..."
       - dotnet publish -c Release -o ./publish_output
+      - echo "web: dotnet Tekturk.API.dll --urls http://0.0.0.0:5000" > ./publish_output/Procfile
 artifacts:
   files:
-    - '**/*'
+    - "**/*"
   base-directory: publish_output
