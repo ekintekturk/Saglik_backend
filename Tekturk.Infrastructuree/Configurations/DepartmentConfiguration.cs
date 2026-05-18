@@ -17,7 +17,7 @@ namespace Tekturk.Infrastructure.Configurations
                 .IsRequired()
                 .HasMaxLength(100);
 
-            // seed data veritabanıa otomatik hardcoded veri 
+            // seed data veritabanıa otomatik hardcoded veriii
             builder.HasData(
                 new Department
                 {
