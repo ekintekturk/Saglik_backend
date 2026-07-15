@@ -36,6 +36,13 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 var builderApp = builder.Build();
 
+// Uygulama açılırken bekleyen migration'ları otomatik uygular (canlı sunucuda tabloları kendisi kurar)
+using (var scope = builderApp.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    dbContext.Database.Migrate();
+}
+
 // --- HTTP REQUEST PIPELINE ---
 if (builderApp.Environment.IsDevelopment())
 {
